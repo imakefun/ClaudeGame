@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>2048</title>
+<title>Candy 2048</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: #faf8ef;
-    color: #776e65;
+    background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 30%, #f3e5f5 60%, #e1bee7 100%);
+    background-attachment: fixed;
+    color: #6a1b4d;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -21,9 +22,32 @@
     user-select: none;
   }
 
+  /* Floating candy particles */
+  .candy-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .candy-bg span {
+    position: absolute;
+    font-size: 1.5rem;
+    opacity: 0.15;
+    animation: floatCandy linear infinite;
+  }
+
+  @keyframes floatCandy {
+    0% { transform: translateY(110vh) rotate(0deg); }
+    100% { transform: translateY(-10vh) rotate(360deg); }
+  }
+
   .container {
     width: min(95vw, 500px);
     padding: 12px;
+    position: relative;
+    z-index: 1;
   }
 
   .header {
@@ -34,9 +58,20 @@
   }
 
   h1 {
-    font-size: clamp(2rem, 8vw, 3.5rem);
+    font-size: clamp(1.8rem, 7vw, 3rem);
     font-weight: 800;
-    color: #776e65;
+    background: linear-gradient(135deg, #e91e63, #9c27b0, #e91e63);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s ease infinite;
+    text-shadow: none;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
   }
 
   .scores {
@@ -45,17 +80,18 @@
   }
 
   .score-box {
-    background: #bbada0;
-    border-radius: 6px;
+    background: linear-gradient(135deg, #e91e63, #c2185b);
+    border-radius: 12px;
     padding: 6px 16px;
     text-align: center;
     min-width: 70px;
+    box-shadow: 0 3px 8px rgba(233, 30, 99, 0.3);
   }
 
   .score-box .label {
-    font-size: 0.65rem;
+    font-size: 0.6rem;
     font-weight: 700;
-    color: #eee4da;
+    color: #fce4ec;
     text-transform: uppercase;
     letter-spacing: 1px;
   }
@@ -75,101 +111,118 @@
 
   .subtitle {
     font-size: 0.85rem;
-    color: #776e65;
+    color: #ad1457;
     opacity: 0.8;
   }
 
   .btn {
-    background: #8f7a66;
-    color: #f9f6f2;
+    background: linear-gradient(135deg, #e91e63, #ad1457);
+    color: #fff;
     border: none;
-    border-radius: 6px;
-    padding: 8px 18px;
+    border-radius: 20px;
+    padding: 8px 20px;
     font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 3px 10px rgba(233, 30, 99, 0.3);
   }
 
-  .btn:hover { background: #9f8b77; }
-  .btn:active { background: #7a6658; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(233, 30, 99, 0.4); }
+  .btn:active { transform: translateY(1px); box-shadow: 0 1px 5px rgba(233, 30, 99, 0.3); }
 
   .board {
-    background: #bbada0;
-    border-radius: 8px;
-    padding: 8px;
+    background: linear-gradient(145deg, #f8bbd0, #f48fb1);
+    border-radius: 16px;
+    padding: 10px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
+    gap: 10px;
     aspect-ratio: 1;
     position: relative;
+    box-shadow:
+      0 8px 30px rgba(233, 30, 99, 0.2),
+      inset 0 2px 4px rgba(255, 255, 255, 0.3);
   }
 
   .cell {
-    background: rgba(238, 228, 218, 0.35);
-    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
   }
 
   .tile-layer {
     position: absolute;
-    inset: 8px;
+    inset: 10px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     grid-template-rows: repeat(4, 1fr);
-    gap: 8px;
+    gap: 10px;
     pointer-events: none;
   }
 
   .tile {
     position: absolute;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-    border-radius: 6px;
+    border-radius: 12px;
     font-weight: 800;
     transition: top 0.12s ease, left 0.12s ease;
     z-index: 1;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .tile .candy-icon {
+    line-height: 1;
+  }
+
+  .tile .candy-val {
+    font-weight: 800;
+    opacity: 0.7;
+    line-height: 1;
   }
 
   .tile.new {
-    animation: pop 0.2s ease;
+    animation: pop 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
   }
 
   .tile.merged {
-    animation: pulse 0.2s ease;
+    animation: pulse 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     z-index: 2;
   }
 
   @keyframes pop {
     0% { transform: scale(0); }
-    50% { transform: scale(1.1); }
+    60% { transform: scale(1.15); }
     100% { transform: scale(1); }
   }
 
   @keyframes pulse {
     0% { transform: scale(1); }
-    50% { transform: scale(1.15); }
+    40% { transform: scale(1.2); }
     100% { transform: scale(1); }
   }
 
-  .tile-2    { background: #eee4da; color: #776e65; }
-  .tile-4    { background: #ede0c8; color: #776e65; }
-  .tile-8    { background: #f2b179; color: #f9f6f2; }
-  .tile-16   { background: #f59563; color: #f9f6f2; }
-  .tile-32   { background: #f67c5f; color: #f9f6f2; }
-  .tile-64   { background: #f65e3b; color: #f9f6f2; }
-  .tile-128  { background: #edcf72; color: #f9f6f2; }
-  .tile-256  { background: #edcc61; color: #f9f6f2; }
-  .tile-512  { background: #edc850; color: #f9f6f2; }
-  .tile-1024 { background: #edc53f; color: #f9f6f2; }
-  .tile-2048 { background: #edc22e; color: #f9f6f2; }
-  .tile-super { background: #3c3a32; color: #f9f6f2; }
+  /* Candy tile colors - pastel candy palette */
+  .tile-2    { background: linear-gradient(135deg, #fff9c4, #fff59d); color: #f57f17; }
+  .tile-4    { background: linear-gradient(135deg, #ffe0b2, #ffcc80); color: #e65100; }
+  .tile-8    { background: linear-gradient(135deg, #ffccbc, #ff8a65); color: #fff; }
+  .tile-16   { background: linear-gradient(135deg, #f8bbd0, #f06292); color: #fff; }
+  .tile-32   { background: linear-gradient(135deg, #e1bee7, #ba68c8); color: #fff; }
+  .tile-64   { background: linear-gradient(135deg, #d1c4e9, #7e57c2); color: #fff; }
+  .tile-128  { background: linear-gradient(135deg, #b3e5fc, #29b6f6); color: #fff; }
+  .tile-256  { background: linear-gradient(135deg, #b2dfdb, #26a69a); color: #fff; }
+  .tile-512  { background: linear-gradient(135deg, #c8e6c9, #66bb6a); color: #fff; }
+  .tile-1024 { background: linear-gradient(135deg, #fff176, #fdd835); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+  .tile-2048 { background: linear-gradient(135deg, #ff6f00, #ff8f00, #ffc107); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.2); box-shadow: 0 0 20px rgba(255, 193, 7, 0.5), 0 3px 8px rgba(0,0,0,0.1); }
+  .tile-super { background: linear-gradient(135deg, #e91e63, #9c27b0, #673ab7); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.3); box-shadow: 0 0 25px rgba(156, 39, 176, 0.5), 0 3px 8px rgba(0,0,0,0.1); }
 
   .overlay {
     position: absolute;
     inset: 0;
-    background: rgba(238, 228, 218, 0.73);
-    border-radius: 8px;
+    background: rgba(252, 228, 236, 0.85);
+    border-radius: 16px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -179,6 +232,7 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s;
+    backdrop-filter: blur(4px);
   }
 
   .overlay.active {
@@ -188,24 +242,34 @@
 
   .overlay h2 {
     font-size: clamp(1.5rem, 6vw, 2.5rem);
-    color: #776e65;
+    color: #ad1457;
   }
 
-  .overlay.win h2 { color: #edcf72; }
+  .overlay.win h2 {
+    background: linear-gradient(135deg, #ff6f00, #ffc107, #ff6f00);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 2s ease infinite;
+  }
 
   .swipe-hint {
     text-align: center;
     margin-top: 12px;
     font-size: 0.75rem;
-    opacity: 0.5;
+    color: #ad1457;
+    opacity: 0.4;
   }
 </style>
 </head>
 <body>
 
+<div class="candy-bg" id="candyBg"></div>
+
 <div class="container">
   <div class="header">
-    <h1>2048</h1>
+    <h1>Candy 2048</h1>
     <div class="scores">
       <div class="score-box">
         <div class="label">Score</div>
@@ -219,12 +283,11 @@
   </div>
 
   <div class="controls">
-    <span class="subtitle">Join the tiles, get to <b>2048!</b></span>
+    <span class="subtitle">Match candies to <b>2048!</b></span>
     <button class="btn" id="newGameBtn">New Game</button>
   </div>
 
   <div class="board" id="board">
-    <!-- 16 background cells -->
     <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
     <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
     <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
@@ -233,7 +296,7 @@
     <div class="tile-layer" id="tileLayer"></div>
 
     <div class="overlay" id="overlay">
-      <h2 id="overlayMsg">Game Over!</h2>
+      <h2 id="overlayMsg">No more moves!</h2>
       <button class="btn" id="retryBtn">Try Again</button>
     </div>
   </div>
@@ -246,6 +309,25 @@
   const SIZE = 4;
   let grid, score, best, moving, won;
 
+  // Candy mapping: value -> { icon, name }
+  const CANDY = {
+    2:    { icon: '🍬', name: '' },
+    4:    { icon: '🍭', name: '' },
+    8:    { icon: '🍫', name: '' },
+    16:   { icon: '🧁', name: '' },
+    32:   { icon: '🍩', name: '' },
+    64:   { icon: '🍪', name: '' },
+    128:  { icon: '🎂', name: '' },
+    256:  { icon: '🍰', name: '' },
+    512:  { icon: '🍡', name: '' },
+    1024: { icon: '🌈', name: '' },
+    2048: { icon: '👑', name: '' },
+  };
+
+  function candyFor(val) {
+    return CANDY[val] || { icon: '💎', name: '' };
+  }
+
   const scoreEl = document.getElementById('score');
   const bestEl = document.getElementById('best');
   const tileLayer = document.getElementById('tileLayer');
@@ -253,8 +335,21 @@
   const overlayMsg = document.getElementById('overlayMsg');
   const board = document.getElementById('board');
 
-  best = parseInt(localStorage.getItem('best2048') || '0', 10);
+  best = parseInt(localStorage.getItem('bestCandy2048') || '0', 10);
   bestEl.textContent = best;
+
+  // Floating candy background
+  const bgCandies = ['🍬','🍭','🍫','🧁','🍩','🍪','🍰','🎂','🍡','🍓','🍒','🍇'];
+  const candyBg = document.getElementById('candyBg');
+  for (let i = 0; i < 20; i++) {
+    const span = document.createElement('span');
+    span.textContent = bgCandies[Math.floor(Math.random() * bgCandies.length)];
+    span.style.left = Math.random() * 100 + '%';
+    span.style.animationDuration = (12 + Math.random() * 18) + 's';
+    span.style.animationDelay = -(Math.random() * 20) + 's';
+    span.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+    candyBg.appendChild(span);
+  }
 
   function init() {
     grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
@@ -287,15 +382,15 @@
 
   function tileSize() {
     const boardRect = board.getBoundingClientRect();
-    const padding = 8;
-    const gap = 8;
+    const padding = 10;
+    const gap = 10;
     const inner = boardRect.width - padding * 2;
     return (inner - gap * (SIZE - 1)) / SIZE;
   }
 
   function tilePos(row, col) {
     const s = tileSize();
-    const gap = 8;
+    const gap = 10;
     return {
       top: row * (s + gap),
       left: col * (s + gap),
@@ -303,11 +398,15 @@
     };
   }
 
-  function fontSize(value, size) {
-    if (value < 100) return size * 0.45;
-    if (value < 1000) return size * 0.36;
-    if (value < 10000) return size * 0.28;
-    return size * 0.22;
+  function iconSize(size) {
+    return size * 0.42;
+  }
+
+  function valFontSize(value, size) {
+    if (value < 100) return size * 0.2;
+    if (value < 1000) return size * 0.17;
+    if (value < 10000) return size * 0.15;
+    return size * 0.13;
   }
 
   function render(newPositions = [], mergedPositions = []) {
@@ -328,8 +427,21 @@
         tile.style.left = p.left + 'px';
         tile.style.width = p.size + 'px';
         tile.style.height = p.size + 'px';
-        tile.style.fontSize = fontSize(val, p.size) + 'px';
-        tile.textContent = val;
+
+        const candy = candyFor(val);
+
+        const iconEl = document.createElement('span');
+        iconEl.className = 'candy-icon';
+        iconEl.style.fontSize = iconSize(p.size) + 'px';
+        iconEl.textContent = candy.icon;
+
+        const valEl = document.createElement('span');
+        valEl.className = 'candy-val';
+        valEl.style.fontSize = valFontSize(val, p.size) + 'px';
+        valEl.textContent = val;
+
+        tile.appendChild(iconEl);
+        tile.appendChild(valEl);
 
         tileLayer.appendChild(tile);
       }
@@ -403,7 +515,7 @@
     if (score > best) {
       best = score;
       bestEl.textContent = best;
-      localStorage.setItem('best2048', best);
+      localStorage.setItem('bestCandy2048', best);
     }
 
     const spawned = spawnTile();
@@ -413,11 +525,11 @@
     // Check win
     if (!won && grid.some(row => row.some(v => v === 2048))) {
       won = true;
-      setTimeout(() => showOverlay('You Win!', true), 200);
+      setTimeout(() => showOverlay('Sweet Victory!', true), 200);
     }
     // Check lose
     else if (!canMove()) {
-      setTimeout(() => showOverlay('Game Over!', false), 200);
+      setTimeout(() => showOverlay('No More Moves!', false), 200);
     }
 
     setTimeout(() => { moving = false; }, 130);
@@ -477,7 +589,7 @@
   // Pointer events for mouse swipe support
   let pointerDown = false;
   board.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch') return; // handled by touch events
+    if (e.pointerType === 'touch') return;
     pointerDown = true;
     startX = e.clientX;
     startY = e.clientY;
